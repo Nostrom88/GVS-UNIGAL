@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DDS Unigal Equipe B - Corrigido (Fonte Grande + Sem Espaços Vazios)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #e9efe9;
+      color: #132a17;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: #144d1f; color: #fff;
+      padding: 16px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .topbar p { margin: 4px 0 0; font-size: 13px; color: #cde5cf; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 10px; padding: 11px 18px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .btn-primary { background: #cde5cf; color: #144d1f; }
+    .btn-secondary { background: #236830; color: #fff; border: 1px solid #6ba676; }
+    .btn-card { width: 100%; margin-top: 10px; background: #144d1f; color: #fff; }
+    .grid {
+      max-width: 1440px; margin: 24px auto; padding: 0 20px 48px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;
+    }
+    .card-wrap {
+      background: #fff; border-radius: 16px; padding: 14px;
+      box-shadow: 0 4px 16px rgba(20, 77, 31, 0.08);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .card-wrap img {
+      width: 100%; height: auto; aspect-ratio: 9 / 16;
+      border-radius: 12px; display: block;
+      border: 1px solid #d5e3d7; background: #f4f8f4; cursor: zoom-in;
+    }
+    .card-label {
+      width: 100%; font-size: 13px; font-weight: 700; color: #144d1f;
+      margin-bottom: 8px; display: flex; justify-content: space-between;
+    }
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(10, 26, 13, 0.88); align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; max-height: 96vh; }
+    .modal-inner img {
+      max-height: 82vh; max-width: 92vw; border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45); background: #fff;
+    }
+    .modal-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>UNIGAL • EQUIPE B — Cartões DDS (Fonte Grande • Sem Espaços Vazios)</h1>
+      <p id="statusText">Formato 9:16 (1080 × 1920 px) • Otimizado para leitura no celular</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="openPreview(0)">Abrir Preview (Dia 01)</button>
+      <button class="btn btn-primary" id="btnDownloadAll" onclick="downloadAll()">Baixar Todos os 31 Cartões (PNG)</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="modal" id="modal" onclick="if(event.target===this) closePreview()">
+    <div class="modal-inner">
+      <img id="modalImg" alt="Preview" />
+      <div class="modal-controls">
+        <button class="btn btn-secondary" onclick="stepPreview(-1)">◀ Anterior</button>
+        <button class="btn btn-primary" onclick="downloadCurrentPreview()">Baixar este PNG</button>
+        <button class="btn btn-secondary" onclick="stepPreview(1)">Próximo ▶</button>
+        <button class="btn btn-secondary" onclick="closePreview()">Fechar ✕</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- INÍCIO DOS DADOS ---
+    const DDS_LIST = [
+      { day: "01", title: "O Desafio da Reta Final do Ano", reflection: "Chegamos a dezembro, um mês marcado por metas de fechamento, balanços e o desejo natural de encerrar o ciclo com êxito. No entanto, a ansiedade para entregar resultados rápidos pode nos levar a atalhos perigosos. A verdadeira produtividade nasce da segurança: nenhuma meta vale um acidente. Comece o mês ajustando o ritmo de trabalho e priorizando a análise prévia de cada tarefa.", question: "\"Qual atividade de hoje exige mais atenção para que a pressa não comprometa a nossa segurança?\"", challenge: "Quem já sentiu pressão de meta no fim do ano levanta a mão; em seguida, cada pessoa sentada diz em voz alta uma tarefa do turno de hoje em que vai recusar a pressa." },
+      { day: "02", title: "Cuidado com as Mãos", reflection: "Nossas mãos são nossas principais ferramentas de trabalho e estão expostas diariamente a pontos de prensamento, cortes, abrasões e impactos. Nunca coloque as mãos onde seus olhos não possam ver, evite apoiar-se em estruturas móveis e utilize sempre a luva adequada para cada risco específico. Pequenos descuidos com o posicionamento das mãos podem gerar lesões permanentes.", question: "\"Onde estão os pontos de prensamento ou corte na sua atividade de hoje e como você vai proteger suas mãos?\"", challenge: "Olhem para as próprias mãos por 5 segundos em silêncio; depois, quem já levou um susto ou quase prensamento no trabalho levanta a mão e cita em uma frase o que evitou a lesão." },
+      { day: "03", title: "A Armadilha da Rotina e do Excesso de Confiança", reflection: "Fazer a mesma atividade todos os dias cria uma sensação de domínio que pode desligar nosso alerta interno. Quando confiamos demais na memória muscular, deixamos de notar pequenas mudanças no ambiente, no equipamento ou no processo. Encare cada tarefa como se fosse a primeira vez, observando os detalhes ao redor antes de agir.", question: "\"Que parte da sua rotina diária você costuma fazer no piloto automático e precisa redobrar o olhar hoje?\"", challenge: "Fechem os olhos por 5 segundos e visualizem mentalmente a primeira atividade que farão ao entrar na área; ao abrir, um voluntário diz em voz alta um detalhe dessa rotina que costuma passar no automático." },
+      { day: "04", title: "Higiene Mental e Atenção Plena", reflection: "Manter a mente limpa e focada no presente é essencial para perceber os riscos antes que se tornem acidentes. Preocupações externas, excesso de informações e pensamentos acelerados desviam o foco do que está acontecendo na área operacional. Antes de iniciar qualquer manobra ou atividade crítica, respire fundo, desconecte-se das distrações e traga sua atenção 100% para o agora.", question: "\"O que pode distrair sua mente hoje e como você pode manter o foco total na tarefa em execução?\"", challenge: "Sentados mesmo com os pés apoiados no chão, façam juntos 3 respirações profundas (4 segundos inspirando, 4 segundos soltando) e digam em voz alta uma palavra representando o compromisso de foco total hoje." },
+      { day: "05", title: "Regra dos 5 Segundos Antes de Agir", reflection: "Antes de acionar qualquer equipamento, levantar uma carga ou iniciar uma movimentação, pare por apenas 5 segundos. Olhe para cima, para baixo, para os lados e avalie o que pode dar errado. Essa pausa rápida ativa a percepção de risco e permite identificar obstáculos, ferramentas soltas ou colegas na linha de fogo antes do movimento começar.", question: "\"Você aplicou a regra dos 5 segundos antes de iniciar sua primeira atividade hoje?\"", challenge: "Contem juntos em voz alta até 5 bem devagar (\"1... 2... 3... 4... 5...\") enquanto cada um imagina mentalmente o primeiro equipamento que vai operar hoje e os 4 lados que precisa checar antes de ligar." },
+      { day: "06", title: "Atenção Redobrada com Máquinas e Partes Móveis", reflection: "Equipamentos industriais, esteiras, rolos e peças em movimento possuem grande energia acumulada e não perdoam falhas de atenção. Jamais tente limpar, ajustar ou destravar uma máquina em funcionamento, e certifique-se de que todas as proteções fixas e móveis estejam devidamente instaladas. Respeite sempre os limites físicos e as barreiras de segurança.", question: "\"Todas as proteções físicas das máquinas ao seu redor estão íntegras e bem posicionadas hoje?\"", challenge: "Quem já presenciou ou ouviu falar de alguém tentando destravar ou limpar uma máquina em movimento levanta a mão; um voluntário cita em uma frase qual é o único procedimento correto antes de intervir." },
+      { day: "07", title: "Saindo da Linha de Fogo", reflection: "Estar na linha de fogo significa posicionar o corpo ou parte dele na trajetória de uma energia liberada, como cargas suspensas, peças sob tensão, veículos em manobra ou projeção de partículas. A percepção de risco exige que você avalie constantemente onde está pisando e onde está posicionado em relação ao movimento de materiais e equipamentos.", question: "\"Existe alguma carga suspensa, veículo ou equipamento em movimento próximo a você neste momento?\"", challenge: "Sem sair do lugar, virem-se para o colega sentado ao lado: um pergunta \"Qual é a sua principal linha de fogo hoje?\" e o outro responde em até 10 segundos (ex.: ponte rolante, empilhadeira ou cinta tensionada)." },
+      { day: "08", title: "Organização e Limpeza (5S) como Barreira de Segurança", reflection: "Um ambiente desorganizado esconde perigos reais. Cabos espalhados, óleo no piso, ferramentas fora do lugar e corredores obstruídos são causas frequentes de tropeços, quedas e atrasos em emergências. Manter o posto de trabalho limpo e arrumado não é apenas estética: é eliminar armadilhas visuais e físicas antes que alguém se machuque.", question: "\"Há algum objeto fora do lugar ou obstrução na sua área que precisa ser recolhido agora?\"", challenge: "Cada integrante diz em voz alta um único item que costuma ficar fora do lugar no seu posto (calço, cinta, cabo ou ferramenta) e assume o compromisso verbal de organizá-lo logo ao entrar na área." },
+      { day: "09", title: "Ergonomia e Postura nas Atividades Repetitivas", reflection: "Dores lombares, tensões nos ombros e fadiga muscular comprometem não apenas a saúde a longo prazo, mas também a agilidade e o reflexo durante o turno. Ao movimentar materiais, flexione os joelhos, mantenha a coluna reta, evite torções bruscas do tronco e peça ajuda ou utilize dispositivos auxiliares sempre que a carga exigir esforço excessivo.", question: "\"Como você pode ajustar sua postura ou o posicionamento dos materiais para trabalhar com mais conforto e segurança?\"", challenge: "Sentados na cadeira mesmo, todos alinham a coluna, giram os ombros para trás 3 vezes para aliviar a tensão e citam em voz alta qual movimentação de peso hoje exige ajuda de um colega ou equipamento auxiliar." },
+      { day: "10", title: "O Perigo do Improviso e do 'Jeitinho'", reflection: "Usar uma ferramenta inadequada porque a correta está longe, subir em locais improvisados ou pular etapas do procedimento são decisões que multiplicam o risco de acidente. O improviso é a negação da percepção de risco. Se faltar o recurso adequado para realizar a tarefa com segurança, pare e solicite o apoio necessário.", question: "\"Você já se sentiu tentado a improvisar alguma ferramenta recentemente? O que podemos fazer para evitar isso?\"", challenge: "Quem já foi tentado a usar um \"jeitinho\" por estar com pressa ou longe da ferramenta certa levanta a mão; depois, todos dizem juntos em voz alta: \"Faltou o recurso certo? Eu paro e peço apoio.\"" },
+      { day: "11", title: "Calor, Hidratação e Fadiga Física", reflection: "As altas temperaturas de dezembro aumentam o desgaste físico e aceleram a fadiga mental, reduzindo nossa capacidade de concentração e tempo de reação. Beba água regularmente ao longo de todo o turno, mesmo sem sentir sede, e fique atento a sinais de cansaço excessivo, tontura ou perda de foco em você e nos colegas.", question: "\"Você já bebeu água suficiente hoje e observou como está o nível de energia da equipe?\"", challenge: "Quem já bebeu pelo menos um copo d'água antes do DDS levanta a mão; quem ainda não bebeu assume verbalmente o compromisso de se hidratar antes de assumir o posto de trabalho." },
+      { day: "12", title: "Comunicação Clara entre a Equipe", reflection: "Muitos acidentes ocorrem porque uma pessoa achou que a outra tinha entendido o sinal ou visto o movimento. Em ambientes ruidosos ou com movimentação intensa, confirme visualmente e verbalmente cada ação antes de executá-la. Nunca presuma: garanta que todos os envolvidos estejam cientes do que vai acontecer.", question: "\"Em qual atividade de hoje a comunicação visual e verbal entre os colegas será mais decisiva?\"", challenge: "Sentados em dupla com o colega ao lado, simulem em 15 segundos o contato visual (\"olho no olho\") seguido do sinal claro de mão para \"PARE\" e da confirmação verbal: \"Entendido!\"" },
+      { day: "13", title: "Inspeção Prévia de Ferramentas e Acessórios", reflection: "Uma ferramenta danificada, desgastada ou com cabo solto é um acidente esperando para acontecer. Antes de iniciar o uso, dedique alguns instantes para inspecionar visualmente seus instrumentos de trabalho, cabos, cintas e acessórios de movimentação. Identificou qualquer defeito? Segregue imediatamente e solicite a substituição.", question: "\"Você inspecionou todas as ferramentas que vai utilizar antes de começar o turno de hoje?\"", challenge: "Levantem a mão os que já flagraram e tiraram de uso alguma cinta puída, cabo solto ou ferramenta danificada antes de começar um serviço; um voluntário conta em uma frase qual defeito era." },
+      { day: "14", title: "Não Normalize os Desvios", reflection: "Quando convivemos com uma condição insegura por vários dias sem que nada aconteça, passamos a enxergá-la como parte normal do ambiente. Esse fenômeno é extremamente perigoso. Se uma sinalização caiu, uma grade está solta ou um alarme falhou, aja imediatamente para corrigir ou reportar. O desvio tolerado hoje é o acidente de amanhã.", question: "\"Existe alguma condição irregular na área que estamos nos acostumando a ver e precisamos resolver hoje?\"", challenge: "Cada pessoa faz um exercício mental de 10 segundos lembrando de um pequeno desvio da área que virou \"normal\"; dois voluntários falam em voz alta para o supervisor anotar ali na sala." },
+      { day: "15", title: "Meio do Mês: Hora de Reavaliar o Ritmo", reflection: "Chegamos à metade de dezembro. É o momento ideal para fazer um balanço preventivo: estamos mantendo o mesmo nível de rigor nos procedimentos de segurança do início do mês? Não permita que o cansaço acumulado diminua o cuidado com os detalhes. Mantenha a disciplina operacional firme até o último dia do ano.", question: "\"Qual hábito de segurança precisa ser reforçado na nossa equipe nesta segunda quinzena de dezembro?\"", challenge: "Em rodada rápida na sala, cada integrante diz em voz alta uma nota de 0 a 10 para o nosso rigor de segurança nesta quinzena e cita em uma palavra o que falta para mantermos o 10." },
+      { day: "16", title: "Atenção às Mudanças Climáticas e Pisos Escorregadios", reflection: "Dezembro é marcado por chuvas rápidas e intensas que podem molhar acessos, escadas, pátios e áreas de circulação. Ao caminhar entre setores, redobre o cuidado com pisos úmidos, use sempre os corrimãos nas escadas e mantenha as mãos livres ao se deslocar para garantir o equilíbrio em caso de escorregão.", question: "\"Quais pontos de passagem da nossa área ficam mais escorregadios em dias de chuva?\"", challenge: "Quem já escorregou ou quase caiu em escada, rampa ou piso molhado levanta a mão; em seguida, cada um cita em voz alta o ponto de passagem que exige mais cuidado no seu trajeto hoje." },
+      { day: "17", title: "Movimentação de Cargas e Cuidados com Bobinas", reflection: "A movimentação de materiais pesados e bobinas exige concentração absoluta e respeito rigoroso às áreas isoladas. Nunca caminhe ou permaneça sob cargas suspensas, verifique o perfeito encaixe dos dispositivos de içamento e mantenha distância segura durante o deslocamento de pontes rolantes, empilhadeiras e carrinhos.", question: "\"As áreas de movimentação de carga hoje estão devidamente sinalizadas e livres de pessoas?\"", challenge: "Fechem os olhos por 5 segundos e imaginem uma bobina suspensa na ponte rolante; depois, digam juntos em voz alta o pacto da equipe: \"Carga suspensa: ninguém passa, ninguém fica embaixo.\"" },
+      { day: "18", title: "EPI: A Última Barreira de Proteção", reflection: "O Equipamento de Proteção Individual não evita que o acidente aconteça, mas reduz drasticamente a gravidade da lesão caso algo saia do controle. Use seus EPIs corretamente durante todo o tempo de exposição ao risco, verificando o ajuste de óculos, protetores auriculares, luvas e calçados. Proteção só funciona quando está bem ajustada.", question: "\"Seus EPIs estão em perfeitas condições de uso e bem ajustados para as tarefas de hoje?\"", challenge: "Quem já sentiu um EPI folgado ou mal ajustado na hora do serviço levanta a mão; depois, cada um diz em voz alta qual EPI é mais decisivo na sua atividade de hoje e assume o compromisso de checar o ajuste antes de começar." },
+      { day: "19", title: "Olhar Cuidadoso: Cuidando de Si e do Colega", reflection: "A segurança é um compromisso coletivo. Muitas vezes, um colega está tão focado na execução de uma tarefa que não percebe um perigo se aproximando pelas costas ou pelo lado. Se você notar alguém em situação de risco, avise imediatamente com respeito e empatia. Um alerta no momento certo pode salvar uma vida.", question: "\"Como podemos fortalecer a cultura de alertar uns aos outros sem constrangimento no dia a dia?\"", challenge: "Cada pessoa olha para o colega sentado à sua direita e combina verbalmente uma frase curta e respeitosa de alerta (ex.: \"Colega, atenção na linha de fogo!\") para usar hoje sem constrangimento." },
+      { day: "20", title: "Gerenciando a Pressa na Semana do Natal", reflection: "Com a aproximação das festas de Natal, é natural que a mente comece a se dividir entre o trabalho e os compromissos pessoais, aumentando a vontade de terminar tudo depressa. Lembre-se de que a pressa reduz o campo visual e prejudica o julgamento. Trabalhe com calma, precisão e foco para celebrar as festas com saúde ao lado da sua família.", question: "\"O que você faz na prática para desacelerar quando percebe que está agindo com pressa?\"", challenge: "Levantem a mão quem já se pegou acelerando no trabalho pensando nos compromissos de fim de ano; façam juntos 5 segundos de silêncio na sala para desacelerar a mente antes do turno." },
+      { day: "21", title: "Atenção nos Deslocamentos Internos e Externos", reflection: "Grande parte dos acidentes acontece nos momentos de transição, quando estamos caminhando entre áreas, subindo escadas ou retornando para casa no trânsito. Evite olhar o celular enquanto caminha pela planta industrial, respeite as faixas de pedestres e mantenha a direção defensiva fora da empresa.", question: "\"Quais cuidados você adota durante os deslocamentos a pé dentro da área operacional?\"", challenge: "Em voz alta, cada integrante assume um compromisso pessoal em uma frase curta para os deslocamentos de hoje (ex.: \"Zero celular andando na planta\" ou \"Mão no corrimão\")." },
+      { day: "22", title: "Pergunte Sempre: 'E se...?'", reflection: "Desenvolver uma mente preventiva significa antecipar cenários antes de iniciar a ação. Antes de cada etapa, faça o exercício mental do 'E se...?': E se essa peça escorregar? E se essa mangueira soltar? E se alguém passar por trás agora? Ao responder essas perguntas previamente, você cria barreiras antes que o imprevisto ocorra.", question: "\"Qual pergunta 'E se...?' faz mais sentido para a principal atividade que você vai realizar hoje?\"", challenge: "Um voluntário sentado lança em voz alta um \"E se...?\" realista da sua função (ex.: \"E se a cinta da bobina romper?\" ou \"E se o colega entrar atrás?\"); a equipe responde em coro qual é a barreira que evita o acidente." },
+      { day: "23", title: "Uso Consciente do Direito de Recusa", reflection: "Nenhuma tarefa deve ser executada se houver risco grave e iminente sem controle adequado. O Direito de Recusa é uma ferramenta legítima de proteção à vida. Se identificar uma condição insegura que não pode ser eliminada imediatamente por você, pare a atividade, isole o local e acione a liderança para buscar uma solução segura.", question: "\"Todos na equipe se sentem seguros para parar uma atividade caso identifiquem um risco sem controle?\"", challenge: "Levantem a mão todos que sabem exatamente quem acionar ao exercer o Direito de Recusa; em seguida, repitam juntos em voz alta: \"Risco grave sem controle? Eu paro, isolo e chamo a liderança.\"" },
+      { day: "24", title: "Véspera de Natal: Presença Plena no Trabalho", reflection: "Hoje é véspera de Natal, um dia especial carregado de emoções e expectativas. Se você está escalado para trabalhar hoje, traga sua mente por inteiro para a área operacional. Evite distrações com conversas paralelas durante manobras críticas e mantenha o padrão máximo de segurança para voltar para casa em paz.", question: "\"Qual será o seu compromisso pessoal de segurança neste turno de véspera de Natal?\"", challenge: "Em rodada rápida na sala, cada pessoa completa em voz alta a frase: \"Hoje, véspera de Natal, meu compromisso de segurança para voltar em paz para casa é...\"" },
+      { day: "25", title: "Natal: O Maior Presente é Voltar Bem para Casa", reflection: "Neste dia de Natal, celebramos a vida, a saúde e a família. Estar inteiro e saudável para compartilhar momentos com quem amamos é o resultado direto de cada decisão segura tomada ao longo do ano. Que a consciência preventiva continue guiando nossos passos hoje e em todos os turnos.", question: "\"Por que a sua segurança no trabalho é o maior presente que você pode dar à sua família?\"", challenge: "Fechem os olhos por 5 segundos e visualizem quem espera por vocês em casa hoje; ao abrir, quem quiser diz em voz alta uma única palavra que resuma esse motivo para se cuidar." },
+      { day: "26", title: "Retomada Pós-Feriado com Alerta Ligado", reflection: "Após um feriado ou folga, o corpo e a mente precisam de um tempo de readaptação ao ritmo operacional. Nesse retorno, a atenção pode estar mais lenta. Dedique os primeiros minutos do turno para revisar os procedimentos, verificar as condições dos equipamentos e alinhar as prioridades com a equipe antes de acelerar o ritmo.", question: "\"Como está o seu nível de alerta hoje após o feriado e o que merece atenção especial na área?\"", challenge: "Quem sente que o ritmo demora alguns minutos para engrenar após a folga levanta a mão; em silêncio por 10 segundos, cada um faz uma lista mental de 3 checagens que fará antes de acelerar hoje." },
+      { day: "27", title: "Percepção de Riscos em Atividades Não Rotineiras", reflection: "Tarefas que não fazemos todos os dias — como manutenções pontuais, limpezas pesadas ou ajustes extraordinários — concentram um índice elevado de acidentes porque não temos o hábito daquela execução. Sempre que surgir uma atividade fora da rotina, pare, planeje cada passo e valide os controles de risco antes de começar.", question: "\"Temos alguma tarefa fora da rotina prevista para hoje? Já avaliamos todos os riscos envolvidos?\"", challenge: "Quem já executou uma tarefa fora da rotina que exigiu parada de emergência ou planejamento extra levanta a mão; um voluntário conta em uma frase qual controle impediu um acidente." },
+      { day: "28", title: "Sinalização e Isolamento de Área", reflection: "Cones, correntes, fitas e placas de advertência existem para delimitar fronteiras entre o ambiente seguro e a zona de perigo. Nunca ultrapasse uma área isolada sem autorização expressa do responsável pela atividade e garanta que os seus próprios serviços estejam bem sinalizados para proteger quem passa por perto.", question: "\"Os isolamentos e sinalizações da nossa área hoje estão visíveis, íntegros e respeitados por todos?\"", challenge: "Quem já viu alguém tentar cortar caminho atravessando fita ou corrente isolada levanta a mão; depois, todo o grupo confirma em voz alta o combinado: \"Área isolada não se ultrapassa sem autorização.\"" },
+      { day: "29", title: "Reta Final de Dezembro: Nada de Baixar a Guarda", reflection: "Faltam apenas três dias para encerrar o ano, e a sensação de dever cumprido pode gerar um relaxamento perigoso nos controles operacionais. Os acidentes não tiram férias nem respeitam calendário. Mantenha o mesmo rigor, a mesma postura preventiva e o mesmo cuidado com os detalhes até o último minuto do turno.", question: "\"O que podemos fazer hoje para garantir que ninguém relaxe nos procedimentos de segurança nesta reta final?\"", challenge: "Cada pessoa na sala diz em voz alta um único hábito de segurança que não vai deixar cair nos últimos três dias do ano (ex.: \"Calço duplo\", \"Bloqueio LOTO\" ou \"Luva sempre\")." },
+      { day: "30", title: "Aprendizados de Segurança do Ano", reflection: "Ao olhar para trás, cada incidente evitado, cada condição insegura corrigida e cada alerta feito a um colega construíram um ambiente mais protegido para todos. A percepção de risco é uma habilidade que evolui com a experiência e com a troca de conhecimento entre toda a equipe.", question: "\"Qual foi o principal aprendizado sobre segurança que você leva deste ano para o próximo?\"", challenge: "Dois voluntários sentados compartilham em uma frase o melhor alerta ou conselho de segurança que ouviram de um colega da Equipe B ao longo deste ano." },
+      { day: "31", title: "Encerramento do Ano com Zero Acidentes", reflection: "Chegamos ao último dia de dezembro! Encerrar o ano com saúde e integridade física é a maior conquista da Equipe B. Hoje, redobre o cuidado em cada detalhe, agradeça aos colegas pela parceria na prevenção e celebre a virada do ano com a certeza de que a segurança sempre esteve em primeiro lugar.", question: "\"Qual é a sua meta pessoal de segurança para o novo ano que começa amanhã?\"", challenge: "Olhem para o colega ao lado na sala, digam em voz alta a sua meta de segurança para o ano que começa amanhã e encerrem com uma salva de palmas pela conquista coletiva de zero acidentes." }
+    ];
+
+    // --- CONFIGURAÇÕES DE DESENHO ---
+    const W = 1080;
+    const H = 1920;
+    const FONT_FAMILY = "'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const test = current ? current + " " + word : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function drawTrackedText(ctx, text, x, y, spacing) {
+      let cx = x;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        ctx.fillText(ch, cx, y);
+        cx += ctx.measureText(ch).width + spacing;
+      }
+    }
+
+    function measureTrackedText(ctx, text, spacing) {
+      let w = 0;
+      for (let i = 0; i < text.length; i++) {
+        w += ctx.measureText(text[i]).width + (i < text.length - 1 ? spacing : 0);
+      }
+      return w;
+    }
+
+    function drawQuestionIcon(ctx, cx, cy) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fillStyle = "#cde5cf"; ctx.fill();
+      ctx.fillStyle = "#144d1f"; ctx.font = `900 22px ${FONT_FAMILY}`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("?", cx, cy + 1);
+      ctx.restore();
+    }
+
+    function drawTargetIcon(ctx, cx, cy) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fillStyle = "#144d1f"; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fillStyle = "#144d1f"; ctx.fill();
+      ctx.restore();
+    }
+
+    function renderCard(canvas, item) {
+      const ctx = canvas.getContext("2d");
+      canvas.width = W; canvas.height = H;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+      // Borda externa
+      roundRectPath(ctx, 24, 24, W - 48, H - 48, 40);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.lineWidth = 12; ctx.strokeStyle = "#144d1f"; ctx.stroke();
+
+      const padX = 58;
+      const contentW = W - padX * 2; // 964px
+
+      // 1. CABEÇALHO
+      const headerY = 60;
+      const headerH = 98;
+      roundRectPath(ctx, padX, headerY, contentW, headerH, 20);
+      ctx.fillStyle = "#144d1f"; ctx.fill();
+
+      ctx.textBaseline = "middle";
+      const headerCenterY = headerY + headerH / 2 + 1;
+
+      ctx.fillStyle = "#ffffff"; ctx.font = `900 32px ${FONT_FAMILY}`;
+      drawTrackedText(ctx, "UNIGAL", padX + 30, headerCenterY, 2);
+
+      ctx.font = `900 22px ${FONT_FAMILY}`;
+      const eqText = "EQUIPE B";
+      const eqPillW = measureTrackedText(ctx, eqText, 1.5) + 32;
+      const eqPillH = 44;
+      roundRectPath(ctx, padX + 178, headerCenterY - eqPillH / 2, eqPillW, eqPillH, 10);
+      ctx.fillStyle = "#cde5cf"; ctx.fill();
+      ctx.fillStyle = "#144d1f";
+      drawTrackedText(ctx, eqText, padX + 194, headerCenterY + 1, 1.5);
+
+      ctx.fillStyle = "#ffffff"; ctx.font = `800 20px ${FONT_FAMILY}`;
+      const themeText = "TEMA: PERCEPÇÃO DE RISCOS";
+      const themeW = measureTrackedText(ctx, themeText, 1.5);
+      drawTrackedText(ctx, themeText, padX + contentW - 30 - themeW, headerCenterY, 1.5);
+
+      const footerLineY = 1824;
+      const availTop = headerY + headerH + 22;
+      const availBottom = footerLineY - 22;
+      const availH = availBottom - availTop; // 1622px de altura útil
+      const gap = 20; // Espaçamento fixo e pequeno entre as caixas
+
+      // --- LÓGICA BIDIRECIONAL: FONTE GRANDE + ZERO ESPAÇOS VAZIOS ---
+      // Base (scale = 1.0): Título 50px, Leitura 38px, Pergunta 38px, Desafio 36px.
+      // Começa em 1.22 (expande textos curtos) e reduz até caber em textos longos.
+      let scale = 1.22;
+      let layout = null;
+
+      while (scale >= 0.68) {
+        const titleFS = Math.round(50 * scale);
+        const titleLH = Math.round(59 * scale);
+        const reflFS = Math.round(38 * scale);
+        const reflLH = Math.round(50 * scale);
+        const quesFS = Math.round(38 * scale);
+        const quesLH = Math.round(50 * scale);
+        const chalFS = Math.round(36 * scale);
+        const chalLH = Math.round(48 * scale);
+
+        ctx.font = `900 ${titleFS}px ${FONT_FAMILY}`;
+        const titleLines = wrapText(ctx, item.title, contentW - 92);
+        const titleBoxH = 26 + 44 + 16 + titleLines.length * titleLH + 26;
+
+        ctx.font = `500 ${reflFS}px ${FONT_FAMILY}`;
+        const reflLines = wrapText(ctx, item.reflection, contentW - 92);
+        const reflBoxH = 28 + 26 + 14 + 18 + reflLines.length * reflLH + 28;
+
+        ctx.font = `800 ${quesFS}px ${FONT_FAMILY}`;
+        const quesLines = wrapText(ctx, item.question, contentW - 92);
+        const quesBoxH = 28 + 30 + 18 + quesLines.length * quesLH + 28;
+
+        ctx.font = `600 ${chalFS}px ${FONT_FAMILY}`;
+        const chalLines = wrapText(ctx, item.challenge, contentW - 92);
+        const chalBoxH = 28 + 30 + 14 + 18 + chalLines.length * chalLH + 28;
+
+        const totalBoxesH = titleBoxH + reflBoxH + quesBoxH + chalBoxH + (gap * 3);
+
+        layout = {
+          titleFS, titleLH, titleLines, titleBoxH,
+          reflFS, reflLH, reflLines, reflBoxH,
+          quesFS, quesLH, quesLines, quesBoxH,
+          chalFS, chalLH, chalLines, chalBoxH,
+          totalBoxesH
+        };
+
+        if (totalBoxesH <= availH) break;
+        scale -= 0.02;
+      }
+
+      // Distribui qualquer sobra mínima internamente nas 4 caixas (preenchendo 100% da altura)
+      const leftover = Math.max(0, availH - layout.totalBoxesH);
+      const extraPerBox = Math.floor(leftover / 4);
+      const extraLast = leftover - extraPerBox * 3;
+
+      const boxExtras = [extraPerBox, extraPerBox, extraPerBox, extraLast];
+      const boxHeights = [
+        layout.titleBoxH + boxExtras[0],
+        layout.reflBoxH + boxExtras[1],
+        layout.quesBoxH + boxExtras[2],
+        layout.chalBoxH + boxExtras[3]
+      ];
+      const boxTopOffsets = boxExtras.map((e) => Math.floor(e / 2));
+
+      // BLOCO 1: DIA + TÍTULO
+      const tY = availTop;
+      const tOff = boxTopOffsets[0];
+      roundRectPath(ctx, padX, tY, contentW, boxHeights[0], 24);
+      ctx.fillStyle = "#eaf4ec"; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#cde0d1"; ctx.stroke();
+
+      ctx.save();
+      roundRectPath(ctx, padX, tY, contentW, boxHeights[0], 24); ctx.clip();
+      ctx.fillStyle = "#144d1f"; ctx.fillRect(padX, tY, 18, boxHeights[0]);
+      ctx.restore();
+
+      const dayText = `DIA ${item.day} DE DEZEMBRO`;
+      ctx.font = `900 22px ${FONT_FAMILY}`;
+      const dayW = measureTrackedText(ctx, dayText, 2);
+      const dayBadgeH = 44;
+      roundRectPath(ctx, padX + 46, tY + 26 + tOff, dayW + 40, dayBadgeH, 10);
+      ctx.fillStyle = "#144d1f"; ctx.fill();
+
+      ctx.fillStyle = "#ffffff"; ctx.textBaseline = "middle";
+      drawTrackedText(ctx, dayText, padX + 66, tY + 26 + tOff + dayBadgeH / 2 + 1, 2);
+
+      ctx.fillStyle = "#0f2913"; ctx.font = `900 ${layout.titleFS}px ${FONT_FAMILY}`;
+      ctx.textBaseline = "top";
+      let curY = tY + 26 + tOff + dayBadgeH + 16;
+      for (const line of layout.titleLines) {
+        ctx.fillText(line, padX + 46, curY);
+        curY += layout.titleLH;
+      }
+
+      // BLOCO 2: LEITURA E REFLEXÃO DO DIA
+      const rY = tY + boxHeights[0] + gap;
+      const rOff = boxTopOffsets[1];
+      roundRectPath(ctx, padX, rY, contentW, boxHeights[1], 24);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#c8dacb"; ctx.stroke();
+
+      ctx.fillStyle = "#1b5927"; ctx.font = `900 24px ${FONT_FAMILY}`; ctx.textBaseline = "top";
+      drawTrackedText(ctx, "LEITURA E REFLEXÃO DO DIA", padX + 46, rY + 28 + rOff, 2);
+
+      ctx.beginPath();
+      ctx.moveTo(padX + 46, rY + 66 + rOff);
+      ctx.lineTo(padX + contentW - 46, rY + 66 + rOff);
+      ctx.lineWidth = 3; ctx.strokeStyle = "#e1ede3"; ctx.stroke();
+
+      ctx.fillStyle = "#1c281e"; ctx.font = `500 ${layout.reflFS}px ${FONT_FAMILY}`;
+      curY = rY + 90 + rOff;
+      for (const line of layout.reflLines) {
+        ctx.fillText(line, padX + 46, curY);
+        curY += layout.reflLH;
+      }
+
+      // BLOCO 3: PERGUNTA PARA DISCUSSÃO
+      const qY = rY + boxHeights[1] + gap;
+      const qOff = boxTopOffsets[2];
+      roundRectPath(ctx, padX, qY, contentW, boxHeights[2], 24);
+      ctx.fillStyle = "#144d1f"; ctx.fill();
+
+      drawQuestionIcon(ctx, padX + 62, qY + 42 + qOff);
+      ctx.fillStyle = "#a8d6b0"; ctx.font = `900 22px ${FONT_FAMILY}`; ctx.textBaseline = "middle";
+      drawTrackedText(ctx, "PERGUNTA PARA DISCUSSÃO COM A EQUIPE", padX + 94, qY + 43 + qOff, 1.6);
+
+      ctx.fillStyle = "#ffffff"; ctx.font = `800 ${layout.quesFS}px ${FONT_FAMILY}`; ctx.textBaseline = "top";
+      curY = qY + 76 + qOff;
+      for (const line of layout.quesLines) {
+        ctx.fillText(line, padX + 46, curY);
+        curY += layout.quesLH;
+      }
+
+      // BLOCO 4: DESAFIO PRÁTICO (NA SALA - 30s)
+      const cY = qY + boxHeights[2] + gap;
+      const cOff = boxTopOffsets[3];
+      roundRectPath(ctx, padX, cY, contentW, boxHeights[3], 24);
+      ctx.fillStyle = "#f2f8f3"; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = "#144d1f"; ctx.stroke();
+
+      ctx.save();
+      roundRectPath(ctx, padX, cY, contentW, boxHeights[3], 24); ctx.clip();
+      ctx.fillStyle = "#144d1f"; ctx.fillRect(padX, cY, 16, boxHeights[3]);
+      ctx.restore();
+
+      drawTargetIcon(ctx, padX + 62, cY + 42 + cOff);
+      ctx.fillStyle = "#144d1f"; ctx.font = `900 22px ${FONT_FAMILY}`; ctx.textBaseline = "middle";
+      drawTrackedText(ctx, "DESAFIO PRÁTICO • NA SALA (30s)", padX + 94, cY + 43 + cOff, 1.5);
+
+      ctx.beginPath();
+      ctx.moveTo(padX + 46, cY + 74 + cOff);
+      ctx.lineTo(padX + contentW - 46, cY + 74 + cOff);
+      ctx.lineWidth = 3; ctx.strokeStyle = "#d5e6d8"; ctx.stroke();
+
+      ctx.fillStyle = "#132917"; ctx.font = `600 ${layout.chalFS}px ${FONT_FAMILY}`; ctx.textBaseline = "top";
+      curY = cY + 94 + cOff;
+      for (const line of layout.chalLines) {
+        ctx.fillText(line, padX + 46, curY);
+        curY += layout.chalLH;
+      }
+
+      // 5. RODAPÉ
+      ctx.beginPath();
+      ctx.moveTo(padX, footerLineY);
+      ctx.lineTo(padX + contentW, footerLineY);
+      ctx.lineWidth = 3; ctx.strokeStyle = "#d9e6db"; ctx.stroke();
+
+      ctx.textBaseline = "middle"; ctx.fillStyle = "#28472e"; ctx.font = `800 22px ${FONT_FAMILY}`;
+      ctx.fillText("Unigal • Equipe B • Programa de Percepção de Riscos", padX, footerLineY + 38);
+
+      ctx.fillStyle = "#48684e"; ctx.font = `800 22px ${FONT_FAMILY}`;
+      const pageTxt = `Cartão ${item.day} de 31`;
+      const pageW = ctx.measureText(pageTxt).width;
+      ctx.fillText(pageTxt, padX + contentW - pageW, footerLineY + 38);
+    }
+
+    const generatedImages = [];
+    const grid = document.getElementById("grid");
+    let currentIdx = 0;
+
+    // Cria os cartões com tags <img> dentro da div "grid"
+    DDS_LIST.forEach((item, idx) => {
+      const wrap = document.createElement("div");
+      wrap.className = "card-wrap";
+
+      const label = document.createElement("div");
+      label.className = "card-label";
+      label.innerHTML = `<span>DIA ${item.day}</span><span>1080×1920</span>`;
+
+      const img = document.createElement("img");
+      img.alt = `Cartão DDS Dia ${item.day} - ${item.title}`;
+      img.onclick = () => openPreview(idx);
+
+      const btn = document.createElement("button");
+      btn.className = "btn btn-card";
+      btn.textContent = `Baixar Dia ${item.day} (PNG)`;
+      btn.disabled = true;
+      btn.onclick = () => downloadCard(idx);
+
+      generatedImages.push({ day: item.day, img, btn, dataUrl: "" });
+
+      wrap.appendChild(label);
+      wrap.appendChild(img);
+      wrap.appendChild(btn);
+      grid.appendChild(wrap);
+    });
+
+    function openPreview(idx) {
+      currentIdx = (idx + generatedImages.length) % generatedImages.length;
+      const src = generatedImages[currentIdx].dataUrl || generatedImages[currentIdx].img.src;
+      if (!src) return;
+      document.getElementById("modalImg").src = src;
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function stepPreview(delta) { openPreview(currentIdx + delta); }
+    function closePreview() { document.getElementById("modal").classList.remove("open"); }
+    function downloadCurrentPreview() { downloadCard(currentIdx); }
+
+    document.addEventListener("keydown", (e) => {
+      const modal = document.getElementById("modal");
+      if (!modal.classList.contains("open")) return;
+      if (e.key === "ArrowLeft") stepPreview(-1);
+      if (e.key === "ArrowRight") stepPreview(1);
+      if (e.key === "Escape") closePreview();
+    });
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const binary = atob(parts[1]);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mime });
+    }
+
+    function downloadDataUrl(dataUrl, day) {
+      if (!dataUrl) return;
+      const blob = dataUrlToBlob(dataUrl);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `DDS_Unigal_Dia_${day}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadCard(idx) {
+      const entry = generatedImages[idx];
+      if (!entry || !entry.dataUrl) return;
+      downloadDataUrl(entry.dataUrl, entry.day);
+    }
+
+    async function downloadAll() {
+      for (let i = 0; i < generatedImages.length; i++) {
+        const entry = generatedImages[i];
+        if (entry.dataUrl) {
+          downloadDataUrl(entry.dataUrl, entry.day);
+          await new Promise((r) => setTimeout(r, 300));
+        }
+      }
+    }
+
+    // Desenha em canvas invisível ao carregar e popula todas as <img> em Base64
+    window.addEventListener("DOMContentLoaded", async () => {
+      const offscreenCanvas = document.createElement("canvas");
+      const btnAll = document.getElementById("btnDownloadAll");
+      const statusText = document.getElementById("statusText");
+      btnAll.disabled = true;
+
+      for (let i = 0; i < DDS_LIST.length; i++) {
+        renderCard(offscreenCanvas, DDS_LIST[i]);
+        const dataUrl = offscreenCanvas.toDataURL("image/png");
+
+        generatedImages[i].dataUrl = dataUrl;
+        generatedImages[i].img.src = dataUrl;
+        generatedImages[i].btn.disabled = false;
+
+        statusText.textContent = `Gerando cartões otimizados (${i + 1}/31)...`;
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+
+      btnAll.disabled = false;
+      statusText.textContent = "Formato 9:16 (1080 × 1920 px) • 31 cartões prontos para leitura no celular e download em PNG";
+    });
+  </script>
+</body>
+</html>
